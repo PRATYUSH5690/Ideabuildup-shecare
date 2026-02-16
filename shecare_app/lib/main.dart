@@ -13,11 +13,11 @@ class SheCareApp extends StatelessWidget {
       title: 'SheCare',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // Using the "Trust-inducing" Pinks/Teals from your specs
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF48FB1), // Soft Pink
+          seedColor: const Color(0xFFF48FB1),
+          brightness: Brightness.dark,
           primary: const Color(0xFFF48FB1),
-          secondary: const Color(0xFF26A69A), // Teal
+          secondary: const Color(0xFF26A69A),
         ),
         useMaterial3: true,
       ),
@@ -34,11 +34,23 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final TextEditingController _ageController = TextEditingController();
+  late final TextEditingController _ageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _ageController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _ageController.dispose();
+    super.dispose();
+  }
 
   void _verifyAgeAndNavigate() {
     int? age = int.tryParse(_ageController.text);
-
+   
     if (age == null) {
       ScaffoldMessenger.of(
         context,
@@ -46,11 +58,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
-    // Applying logic: Junior (13-17) vs Adult (18+)
     if (age >= 13 && age <= 17) {
-      _navigateTo(const JuniorHomeScreen());
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const JuniorHomeScreen()),
+      );
     } else if (age >= 18) {
-      _navigateTo(const AdultHomeScreen());
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AdultHomeScreen()),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -58,10 +75,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       );
     }
-  }
-
-  void _navigateTo(Widget screen) {
-    Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
   }
 
   @override
@@ -97,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               style: ElevatedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 50),
               ),
-              child: const Text("Enter SheCare"),
+              child: const Text("Enter"),
             ),
           ],
         ),
@@ -114,27 +127,115 @@ class JuniorHomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("SheCare Junior"),
-        backgroundColor: Colors.lightBlue[100],
+        backgroundColor: const Color(0xFFA5D6A7),
       ),
-      body: const Center(
-        child: Text("Safe Space for Teens: Hygiene & Period Tips"),
-      ),
+      body: const Center(child: Text("Safe Space for Teens")),
     );
   }
 }
 
-// --- Placeholder for Adult Mode ---
-class AdultHomeScreen extends StatelessWidget {
+// --- UPDATED ADULT MODE WITH CUSTOM NAVIGATION ---
+class AdultHomeScreen extends StatefulWidget {
   const AdultHomeScreen({super.key});
+
+  @override
+  State<AdultHomeScreen> createState() => _AdultHomeScreenState();
+}
+
+class _AdultHomeScreenState extends State<AdultHomeScreen> {
+  int _selectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true, // Allows the body to go behind the curved navbar
       appBar: AppBar(
         title: const Text("SheCare Adult Suite"),
         backgroundColor: const Color(0xFFF48FB1),
       ),
-      body: const Center(
-        child: Text("Health Suite: Fertility, Pregnancy & Doctors"),
+      body: Center(
+        child: Text(
+          "Page Index: $_selectedIndex",
+          style: const TextStyle(fontSize: 24),
+        ),
+      ),
+
+      // Floating Center Button (Store Icon)
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Container(
+        height: 65,
+        width: 65,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF673AB7).withOpacity(0.5),
+              blurRadius: 12,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: FloatingActionButton(
+          onPressed: () {},
+          backgroundColor: const Color(0xFF673AB7), // Deep Purple from Figma
+          elevation: 0,
+          shape: const CircleBorder(),
+          child: const Icon(
+            Icons.storefront_outlined,
+            color: Colors.white,
+            size: 30,
+          ),
+        ),
+      ),
+
+      // Custom Bottom Bar
+      bottomNavigationBar: BottomAppBar(
+        color: Colors.white, // Matches the Figma background
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 8.0,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              // Left Icons
+              Row(
+                children: [
+                  _buildIcon(Icons.home_filled, "Home", 0),
+                  const SizedBox(width: 15),
+                  _buildIcon(Icons.search, "Search", 1),
+                ],
+              ),
+              // Right Icons
+              Row(
+                children: [
+                  _buildIcon(Icons.shopping_basket_outlined, "Cart", 2),
+                  const SizedBox(width: 15),
+                  _buildIcon(Icons.person_outline, "Profile", 3),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIcon(IconData icon, String label, int index) {
+    bool isSelected = _selectedIndex == index;
+    Color color = isSelected ? const Color(0xFF3F51B5) : Colors.grey.shade400;
+
+    return InkWell(
+      onTap: () => setState(() => _selectedIndex = index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 26),
+            Text(label, style: TextStyle(color: color, fontSize: 10)),
+          ],
+        ),
       ),
     );
   }
