@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'profile.dart'; // <--- IMPORTANT: Import the Profile Screen here
 
 class TrackerScreen extends StatefulWidget {
   final bool isJuniorMode;
@@ -52,22 +53,35 @@ class _TrackerScreenState extends State<TrackerScreen> {
       ),
       child: Column(
         children: [
-          // Top Bar (Menu & Dot)
+          // --- UPDATED NAVIGATION ROW ---
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
                 icon: const Icon(Icons.menu, color: Colors.white, size: 28),
                 onPressed: () {
-                  // TODO: Open Drawer logic
+                  // Drawer logic can go here later
                 },
               ),
-              Container(
-                height: 12,
-                width: 12,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF6A5AE0),
-                  shape: BoxShape.circle,
+              
+              // --- AVATAR BUTTON (Connects to Profile) ---
+              GestureDetector(
+                onTap: () {
+                  // Navigate to Profile Screen
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                  );
+                },
+                child: Container(
+                  height: 40,
+                  width: 40,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6A5AE0), // SheCare Purple accent
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: const Icon(Icons.person, color: Colors.white),
                 ),
               )
             ],
@@ -106,13 +120,12 @@ class _TrackerScreenState extends State<TrackerScreen> {
   // --- WIDGET: The Horizontal Scrollable Calendar ---
   Widget _buildCalendarStrip() {
     return SizedBox(
-      height: 60, // Fixed height ensures the ListView knows its constraints
+      height: 60, 
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: 30, // Mocking 30 days
-        physics: const BouncingScrollPhysics(), // iOS style bounce effect
+        itemCount: 30, 
+        physics: const BouncingScrollPhysics(),
         itemBuilder: (context, index) {
-          // Check if this specific index is selected
           bool isSelected = index == _selectedDayIndex;
           
           return GestureDetector(
@@ -122,14 +135,13 @@ class _TrackerScreenState extends State<TrackerScreen> {
               });
             },
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200), // Smooth selection animation
+              duration: const Duration(milliseconds: 200),
               width: 50,
               margin: const EdgeInsets.only(right: 12),
               decoration: BoxDecoration(
-                // The dusty pink color
                 color: isSelected 
-                    ? const Color(0xFFEBCFCE) // Active color
-                    : const Color(0xFFEBCFCE).withOpacity(0.5), // Inactive color
+                    ? const Color(0xFFEBCFCE) // Active
+                    : const Color(0xFFEBCFCE).withOpacity(0.5), // Inactive
                 borderRadius: BorderRadius.circular(16),
                 border: isSelected 
                     ? Border.all(color: Colors.white, width: 2) 
@@ -196,7 +208,6 @@ class _TrackerScreenState extends State<TrackerScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Logic to show different text based on Junior/Adult mode
                     Text(
                       widget.isJuniorMode ? "School Tips" : "Fertility Status",
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),

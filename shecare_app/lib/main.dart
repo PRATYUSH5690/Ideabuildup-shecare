@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import 'trackerscreen.dart'; // Ensure your file is named exactly this
-import 'articlescreen.dart';
+import 'trackerscreen.dart'; 
+import 'articlescreen.dart'; 
+import 'consult.dart';       
+import 'login.dart';
+import 'chat.dart';
+
 
 void main() {
   runApp(const SheCareApp());
@@ -16,15 +20,20 @@ class SheCareApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.deepPurple,
-        scaffoldBackgroundColor: Colors.grey[100], 
+        // Using a soft white/grey background for the whole app
+        scaffoldBackgroundColor: const Color(0xFFF5F5F5), 
+        useMaterial3: true,
       ),
-      // DEFAULTING TO JUNIOR MODE FOR TESTING (isJuniorMode: true)
-      // Later, this will come from the Onboarding Screen.
-      home: const MainNavigationScreen(isJuniorMode: true),
+      // CHANGED: Start with LoginScreen. 
+      // The flow is: Login -> Onboarding -> MainNavigationScreen
+      home: const LoginScreen(), 
     );
   }
 }
 
+// ==========================================
+// MAIN NAVIGATION (Bottom Tabs)
+// ==========================================
 class MainNavigationScreen extends StatefulWidget {
   final bool isJuniorMode;
 
@@ -35,25 +44,30 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 2; // Start at index 2 (The Tracker) so you see the design immediately
+  // Start at index 2 (The Tracker/Home) as per your design requirement
+  int _selectedIndex = 2; 
 
-  // We declare the list of screens here
   late List<Widget> _screens;
 
   @override
   void initState() {
     super.initState();
     _screens = [
-      // Index 0: The new Article Screen
+      // Index 0: Article Screen
       const ArticleScreen(), 
       
-      const Center(child: Text("Consultation Dashboard", style: TextStyle(fontSize: 18))),
+      // Index 1: Consultation Panel
+      const ConsultationPanel(),
       
-      // Index 2: Your Tracker Screen
+      // Index 2: Tracker Screen (Home) - Passing the mode
       TrackerScreen(isJuniorMode: widget.isJuniorMode), 
       
-      const Center(child: Text("Partner / Community", style: TextStyle(fontSize: 18))),
-      const Center(child: Text("Chat Support", style: TextStyle(fontSize: 18))),
+      // Index 3: Partner (Placeholder)
+      const Center(child: Text("Partner / Community", style: TextStyle(fontSize: 18, color: Colors.grey))),
+      
+      // Index 4: Chat (Placeholder)
+      // We will replace this in the next phase!
+      const ChatScreen(),
     ];
   }
 
@@ -66,16 +80,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // We wrap the body in a SafeArea to avoid notch issues on newer iPhones
-      body: _screens[_selectedIndex],
+      // The body switches based on the selected index
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
+      ),
       
+      // Floating Action Button (The Central Tracker)
       floatingActionButton: SizedBox(
         height: 70, 
         width: 70,
         child: FloatingActionButton(
-          onPressed: () => _onItemTapped(2), // Go to Tracker
+          onPressed: () => _onItemTapped(2), // Always goes to Tracker
           elevation: 4.0,
-          backgroundColor: const Color(0xFF6A5AE0),
+          backgroundColor: const Color(0xFF6A5AE0), // SheCare Purple
           shape: const CircleBorder(), 
           child: const Icon(Icons.calendar_month_outlined, size: 32, color: Colors.white),
         ),
@@ -83,26 +101,32 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       
+      // Custom Bottom Navigation Bar
       bottomNavigationBar: BottomAppBar(
-        color: const Color(0xFF1E1E1E), 
+        color: const Color(0xFF1E1E1E), // Dark Footer
         shape: const CircularNotchedRectangle(), 
-        notchMargin: 10.0, 
-        height: 75,
+        notchMargin: 8.0, 
+        height: 80, // Slightly taller to accommodate labels
         padding: const EdgeInsets.symmetric(horizontal: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
+            // Left Side Icons
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _buildNavItem(icon: Icons.newspaper_outlined, label: "Article", index: 0),
+                const SizedBox(width: 15), // Spacing between items
                 _buildNavItem(icon: Icons.person_search_outlined, label: "Consultation", index: 1),
               ],
             ),
+            
+            // Right Side Icons
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 _buildNavItem(icon: Icons.people_outline, label: "Partner", index: 3),
+                const SizedBox(width: 15), // Spacing between items
                 _buildNavItem(icon: Icons.chat_bubble_outline, label: "Chat", index: 4),
               ],
             ),
@@ -112,25 +136,29 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  // Helper widget to build navigation items
   Widget _buildNavItem({required IconData icon, required String label, required int index}) {
     bool isSelected = _selectedIndex == index;
+    
     return MaterialButton(
       minWidth: 40,
       onPressed: () => _onItemTapped(index),
+      padding: EdgeInsets.zero, // Remove default padding for tighter fit
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min, // Wrap content height
         children: [
           Icon(
             icon,
             color: isSelected ? const Color(0xFF536DFE) : Colors.grey,
-            size: 26,
+            size: 28,
           ),
           const SizedBox(height: 4),
           Text(
             label,
             style: TextStyle(
               color: isSelected ? const Color(0xFF536DFE) : Colors.grey,
-              fontSize: 12,
+              fontSize: 11, // Slightly smaller text for better fit
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
