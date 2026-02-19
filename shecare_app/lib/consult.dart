@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'services/video_token_service.dart';
+import 'services/app_config.dart';
 
 // --- DATA MODEL ---
 class Doctor {
@@ -384,10 +388,185 @@ class DoctorDetailScreen extends StatelessWidget {
 }
 
 // ==========================================
-// SCREEN 3: VIDEO CONSULTATION (No changes here)
+// SCREEN 3: VIDEO CONSULTATION (Agora Integration)
 // ==========================================
-class VideoConsultationScreen extends StatelessWidget {
-  const VideoConsultationScreen({super.key});
+class VideoConsultationScreen extends StatefulWidget {
+  final String? doctorName;
+  
+  const VideoConsultationScreen({
+    super.key,
+    this.doctorName = "Dr. Alexander",
+  });
+
+  @override
+  State<VideoConsultationScreen> createState() => _VideoConsultationScreenState();
+}
+
+class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
+  RtcEngine? _engine;
+  bool _isJoined = false;
+  bool _isMuted = false;
+  bool _isCameraOff = false;
+  int? _remoteUid;
+  String _statusMessage = "Initializing...";
+  bool _isLoading = true;
+  
+  @override
+  void initState() {
+    super.initState();
+    _initializeAgora();
+  }
+  
+  @override
+  void dispose() {
+    _leaveChannel();
+    super.dispose();
+  }
+  
+  Future<void> _initializeAgora() async {
+    try {
+      setState(() {
+        _statusMessage = "Requesting permissions...";
+      });
+      
+      // Request camera and microphone permissions
+      await [Permission.camera, Permission.microphone].request();
+      
+      setState(() {
+        _statusMessage = "Fetching token...";
+      });
+      
+      // Generate a unique channel name based on current time
+      final channelName = "consultation-${DateTime.now().millisecondsSinceEpoch}";
+      final uid = DateTime.now().millisecondsSinceEpoch % 100000;
+      
+      // Fetch token from server
+      final tokenData = await VideoTokenService.getToken(
+        channelName: channelName,
+        uid: uid,
+      );
+      
+      // Store App ID for future use
+      AppConfig.agoraAppId = tokenData['appId'];
+      
+      setState(() {
+        _statusMessage = "Initializing video engine...";
+      });
+      
+      // Initialize Agora engine
+      _engine = createAgoraRtcEngine();
+      await _engine!.initialize(RtcEngineContext(
+        appId: tokenData['appId'],
+        channelProfile: ChannelProfileType.channelProfileCommunication,
+      ));
+      
+      // Register event handlers
+      _engine!.registerEventHandler(
+        RtcEngineEventHandler(
+          onJoinChannelSuccess: (RtcConnection connection, int elapsed) {
+            setState(() {
+              _isJoined = true;
+              _statusMessage = "Connected - Waiting for doctor...";
+              _isLoading = false;
+            });
+          },
+          onUserJoined: (RtcConnection connection, int remoteUid, int elapsed) {
+            setState(() {
+              _remoteUid = remoteUid;
+              _statusMessage = "Doctor joined";
+            });
+          },
+          onUserOffline: (RtcConnection connection, int remoteUid, UserOfflineReasonType reason) {
+            setState(() {
+              _remoteUid = null;
+              _statusMessage = "Doctor left the call";
+            });
+          },
+          onError: (ErrorCodeType err, String msg) {
+            setState(() {
+              _statusMessage = "Error: $msg";
+              _isLoading = false;
+            });
+          },
+        ),
+      );
+      
+      // Enable video
+      await _engine!.enableVideo();
+      await _engine!.startPreview();
+      
+      setState(() {
+        _statusMessage = "Joining consultation...";
+      });
+      
+      // Join channel with token
+      await _engine!.joinChannel(
+        token: tokenData['token'],
+        channelId: tokenData['channel'],
+        uid: tokenData['uid'],
+        options: const ChannelMediaOptions(
+          clientRoleType: ClientRoleType.clientRoleBroadcaster,
+          channelProfile: ChannelProfileType.channelProfileCommunication,
+        ),
+      );
+      
+    } catch (e) {
+      setState(() {
+        _statusMessage = "Error: ${e.toString()}";
+        _isLoading = false;
+      });
+      
+      // Show error dialog
+      if (mounted) {
+        _showErrorDialog(e.toString());
+      }
+    }
+  }
+  
+  Future<void> _leaveChannel() async {
+    await _engine?.leaveChannel();
+    await _engine?.release();
+    _engine = null;
+  }
+  
+  void _toggleMute() {
+    setState(() {
+      _isMuted = !_isMuted;
+    });
+    _engine?.muteLocalAudioStream(_isMuted);
+  }
+  
+  void _toggleCamera() {
+    setState(() {
+      _isCameraOff = !_isCameraOff;
+    });
+    _engine?.muteLocalVideoStream(_isCameraOff);
+  }
+  
+  void _showErrorDialog(String error) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Connection Error"),
+        content: Text(
+          "Failed to connect to video consultation:\n\n$error\n\n"
+          "Please ensure:\n"
+          "1. The token server is running\n"
+          "2. Network connection is available\n"
+          "3. Camera and microphone permissions are granted",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.pop(context);
+            },
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -395,21 +574,46 @@ class VideoConsultationScreen extends StatelessWidget {
       backgroundColor: const Color(0xFF1C1C1E), 
       body: Stack(
         children: [
-          Center(
-            child: Container(
+          // Remote video (doctor's view)
+          if (_remoteUid != null && _engine != null)
+            SizedBox(
               width: double.infinity,
               height: double.infinity,
-              color: Colors.blueGrey[900],
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.person, size: 100, color: Colors.white24),
-                  SizedBox(height: 10),
-                  Text("Connecting to Dr. Alexander...", style: TextStyle(color: Colors.white54)),
-                ],
+              child: AgoraVideoView(
+                controller: VideoViewController.remote(
+                  rtcEngine: _engine!,
+                  canvas: VideoCanvas(uid: _remoteUid),
+                  connection: RtcConnection(channelId: ''),
+                ),
+              ),
+            )
+          else
+            Center(
+              child: Container(
+                width: double.infinity,
+                height: double.infinity,
+                color: Colors.blueGrey[900],
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (_isLoading)
+                      const CircularProgressIndicator(
+                        color: Colors.white,
+                      )
+                    else
+                      const Icon(Icons.person, size: 100, color: Colors.white24),
+                    const SizedBox(height: 20),
+                    Text(
+                      _statusMessage,
+                      style: const TextStyle(color: Colors.white54),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
+          
+          // Status indicators at top
           Positioned(
             top: 60,
             left: 20,
@@ -434,34 +638,71 @@ class VideoConsultationScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF6A5AE0).withOpacity(0.8),
+                    color: (_isJoined ? const Color(0xFF6A5AE0) : Colors.grey).withOpacity(0.8),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
-                    children: const [
-                      Icon(Icons.sync, color: Colors.white, size: 14),
-                      SizedBox(width: 6),
-                      Text("Data Synced", style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                    children: [
+                      Icon(
+                        _isJoined ? Icons.check_circle : Icons.sync,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        _isJoined ? "Connected" : "Connecting...",
+                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          Positioned(
-            bottom: 120,
-            right: 20,
-            child: Container(
-              width: 100,
-              height: 150,
-              decoration: BoxDecoration(
-                color: Colors.black,
-                border: Border.all(color: Colors.white, width: 2),
-                borderRadius: BorderRadius.circular(15),
+          
+          // Local video preview (user's camera)
+          if (_engine != null && !_isCameraOff)
+            Positioned(
+              bottom: 120,
+              right: 20,
+              child: Container(
+                width: 100,
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  border: Border.all(color: Colors.white, width: 2),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(13),
+                  child: AgoraVideoView(
+                    controller: VideoViewController(
+                      rtcEngine: _engine!,
+                      canvas: const VideoCanvas(uid: 0),
+                    ),
+                  ),
+                ),
               ),
-              child: const Center(child: Icon(Icons.face, color: Colors.white, size: 40)),
+            )
+          else
+            Positioned(
+              bottom: 120,
+              right: 20,
+              child: Container(
+                width: 100,
+                height: 150,
+                decoration: BoxDecoration(
+                  color: Colors.black,
+                  border: Border.all(color: Colors.white, width: 2),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: const Center(
+                  child: Icon(Icons.videocam_off, color: Colors.white, size: 40),
+                ),
+              ),
             ),
-          ),
+          
+          // Control buttons
           Positioned(
             bottom: 30,
             left: 20,
@@ -475,10 +716,21 @@ class VideoConsultationScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildControlBtn(Icons.mic_off, Colors.white24),
-                  _buildControlBtn(Icons.videocam_off, Colors.white24),
+                  _buildControlBtn(
+                    _isMuted ? Icons.mic_off : Icons.mic,
+                    _isMuted ? Colors.redAccent : Colors.white24,
+                    _toggleMute,
+                  ),
+                  _buildControlBtn(
+                    _isCameraOff ? Icons.videocam_off : Icons.videocam,
+                    _isCameraOff ? Colors.redAccent : Colors.white24,
+                    _toggleCamera,
+                  ),
                   GestureDetector(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                      _leaveChannel();
+                      Navigator.pop(context);
+                    },
                     child: Container(
                       padding: const EdgeInsets.all(15),
                       decoration: const BoxDecoration(
@@ -489,7 +741,13 @@ class VideoConsultationScreen extends StatelessWidget {
                       child: const Icon(Icons.call_end, color: Colors.white, size: 28),
                     ),
                   ),
-                  _buildControlBtn(Icons.chat_bubble, Colors.white24),
+                  _buildControlBtn(
+                    Icons.chat_bubble,
+                    Colors.white24,
+                    () {
+                      // TODO: Implement chat feature
+                    },
+                  ),
                 ],
               ),
             ),
@@ -499,14 +757,17 @@ class VideoConsultationScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildControlBtn(IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
+  Widget _buildControlBtn(IconData icon, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: Colors.white, size: 24),
       ),
-      child: Icon(icon, color: Colors.white, size: 24),
     );
   }
 }
