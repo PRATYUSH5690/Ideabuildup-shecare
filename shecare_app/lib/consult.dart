@@ -410,6 +410,7 @@ class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
   int? _remoteUid;
   String _statusMessage = "Initializing...";
   bool _isLoading = true;
+  String _channelName = '';  // Store channel name for remote video rendering
   
   @override
   void initState() {
@@ -497,6 +498,7 @@ class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
       
       setState(() {
         _statusMessage = "Joining consultation...";
+        _channelName = tokenData['channel'];  // Store channel name
       });
       
       // Join channel with token
@@ -583,7 +585,7 @@ class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
                 controller: VideoViewController.remote(
                   rtcEngine: _engine!,
                   canvas: VideoCanvas(uid: _remoteUid),
-                  connection: RtcConnection(channelId: ''),
+                  connection: RtcConnection(channelId: _channelName),
                 ),
               ),
             )
