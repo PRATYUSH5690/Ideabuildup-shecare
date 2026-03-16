@@ -40,6 +40,18 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({
+    service: 'SheCare Agora Token Server',
+    status: 'running',
+    endpoints: {
+      health: '/health',
+      token: '/token (POST)'
+    }
+  });
+});
+
 // Token generation endpoint
 app.post('/token', authenticateApiKey, (req, res) => {
   try {
