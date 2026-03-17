@@ -626,7 +626,7 @@ class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.6),
+                    color: Colors.black.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -640,7 +640,7 @@ class _VideoConsultationScreenState extends State<VideoConsultationScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: (_isJoined ? const Color(0xFF6A5AE0) : Colors.grey).withOpacity(0.8),
+                    color: (_isJoined ? const Color(0xFF6A5AE0) : Colors.grey).withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(

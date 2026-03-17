@@ -179,7 +179,7 @@ class ProfileScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6A5AE0).withOpacity(0.4),
+            color: const Color(0xFF6A5AE0).withValues(alpha: 0.4),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),

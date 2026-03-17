@@ -31,8 +31,9 @@ class VideoTokenService {
       };
       
       // Add API key header if configured
-      if (_apiKey != null && _apiKey.isNotEmpty) {
-        headers['x-api-key'] = _apiKey;
+      final apiKey = _apiKey;
+      if (apiKey != null && apiKey.isNotEmpty) {
+        headers['x-api-key'] = apiKey;
       }
       
       final body = jsonEncode({

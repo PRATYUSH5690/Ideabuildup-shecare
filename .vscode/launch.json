@@ -1,0 +1,81 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // ── Flutter App ────────────────────────────────────────────
+        {
+            "name": "SheCare App (iOS)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/shecare_app",
+            "program": "lib/main.dart",
+            "flutterMode": "debug",
+            "deviceId": "iPhone"
+        },
+        {
+            "name": "SheCare App (Android)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/shecare_app",
+            "program": "lib/main.dart",
+            "flutterMode": "debug"
+        },
+        {
+            "name": "SheCare App (Chrome)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/shecare_app",
+            "program": "lib/main.dart",
+            "flutterMode": "debug",
+            "deviceId": "chrome"
+        },
+        {
+            "name": "SheCare App (Profile)",
+            "type": "dart",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/shecare_app",
+            "program": "lib/main.dart",
+            "flutterMode": "profile"
+        },
+        // ── Node.js Token Server ───────────────────────────────────
+        {
+            "name": "Agora Token Server",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/video_token_server",
+            "program": "${workspaceFolder}/video_token_server/server.js",
+            "envFile": "${workspaceFolder}/video_token_server/.env",
+            "console": "integratedTerminal",
+            "restart": true
+        },
+        {
+            "name": "Agora Token Server (Debug)",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/video_token_server",
+            "program": "${workspaceFolder}/video_token_server/server.js",
+            "envFile": "${workspaceFolder}/video_token_server/.env",
+            "console": "integratedTerminal",
+            "sourceMaps": true,
+            "skipFiles": [
+                "<node_internals>/**"
+            ]
+        }
+    ],
+    // ── Compound: Run everything at once ──────────────────────────
+    "compounds": [
+        {
+            "name": "SheCare Full Stack (iOS + Server)",
+            "configurations": [
+                "SheCare App (iOS)",
+                "Agora Token Server"
+            ]
+        },
+        {
+            "name": "SheCare Full Stack (Android + Server)",
+            "configurations": [
+                "SheCare App (Android)",
+                "Agora Token Server"
+            ]
+        }
+    ]
+}

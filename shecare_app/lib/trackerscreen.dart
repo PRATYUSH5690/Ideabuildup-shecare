@@ -128,7 +128,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                         color: const Color(0xFFFCF0F5),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                            color: const Color(0xFF884371).withOpacity(0.4)),
+                            color: const Color(0xFF884371).withValues(alpha: 0.4)),
                       ),
                       child: Row(
                         children: [
@@ -253,9 +253,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: const Color(0xFF884371),
-            inactiveTrackColor: const Color(0xFF884371).withOpacity(0.2),
+            inactiveTrackColor: const Color(0xFF884371).withValues(alpha: 0.2),
             thumbColor: const Color(0xFF884371),
-            overlayColor: const Color(0xFF884371).withOpacity(0.1),
+            overlayColor: const Color(0xFF884371).withValues(alpha: 0.1),
             trackHeight: 4,
           ),
           child: Slider(
@@ -302,7 +302,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 15,
             spreadRadius: 2,
             offset: const Offset(0, 5),
@@ -322,7 +322,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Row(
@@ -430,8 +430,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     color: isSelected
                         ? Colors.white
                         : isPeriodDay
-                            ? const Color(0xFFE8A0BF).withOpacity(0.7)
-                            : const Color(0xFFEBCFCE).withOpacity(0.35),
+                            ? const Color(0xFFE8A0BF).withValues(alpha: 0.7)
+                            : const Color(0xFFEBCFCE).withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(16),
                     border: isToday
                         ? Border.all(color: Colors.white, width: 2)
@@ -593,7 +593,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 4)),
         ],
@@ -652,7 +652,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFF884371).withOpacity(0.3),
+              color: const Color(0xFF884371).withValues(alpha: 0.3),
               blurRadius: 12,
               offset: const Offset(0, 5)),
         ],
@@ -733,7 +733,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withOpacity(0.08),
+              color: Colors.grey.withValues(alpha: 0.08),
               blurRadius: 8,
               offset: const Offset(0, 3)),
         ],
@@ -793,7 +793,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withOpacity(0.08),
+              color: Colors.grey.withValues(alpha: 0.08),
               blurRadius: 10,
               offset: const Offset(0, 4)),
         ],
@@ -833,7 +833,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.1),
+              color: statusColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(

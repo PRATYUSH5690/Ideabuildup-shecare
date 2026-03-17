@@ -75,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 100,
                     width: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6A5AE0).withOpacity(0.1),
+                      color: const Color(0xFF6A5AE0).withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(Icons.favorite, size: 50, color: Color(0xFF6A5AE0)),
