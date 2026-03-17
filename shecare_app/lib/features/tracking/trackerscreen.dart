@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'profile.dart';
-import 'services/cycle_data_service.dart';
+import 'package:shecare_app/features/profile/profile.dart';
+import 'cycle_data_service.dart';
 
 class TrackerScreen extends StatefulWidget {
   final bool isJuniorMode;
@@ -123,17 +123,22 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFCF0F5),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                            color: const Color(0xFF884371).withValues(alpha: 0.4)),
+                          color: const Color(0xFF884371).withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today_outlined,
-                              color: Color(0xFF884371)),
+                          const Icon(
+                            Icons.calendar_today_outlined,
+                            color: Color(0xFF884371),
+                          ),
                           const SizedBox(width: 12),
                           Text(
                             '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}',
@@ -144,8 +149,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(Icons.chevron_right,
-                              color: Color(0xFF884371)),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Color(0xFF884371),
+                          ),
                         ],
                       ),
                     ),
@@ -202,15 +209,17 @@ class _TrackerScreenState extends State<TrackerScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF884371),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16)),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                         elevation: 4,
                       ),
                       child: const Text(
                         'Save Period',
                         style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -237,16 +246,21 @@ class _TrackerScreenState extends State<TrackerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label,
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 14,
-                    color: Colors.black87)),
+            Text(
+              label,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                color: Colors.black87,
+              ),
+            ),
             Text(
               '${value.round()} $unit',
               style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF884371),
-                  fontSize: 14),
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF884371),
+                fontSize: 14,
+              ),
             ),
           ],
         ),
@@ -320,7 +334,9 @@ class _TrackerScreenState extends State<TrackerScreen> {
                 onTap: _showLogPeriodSheet,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 8),
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
@@ -329,11 +345,14 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     children: [
                       Icon(Icons.add, color: Colors.white, size: 16),
                       SizedBox(width: 4),
-                      Text('Log Period',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600)),
+                      Text(
+                        'Log Period',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -345,7 +364,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => const ProfileScreen()),
+                      builder: (context) => const ProfileScreen(),
+                    ),
                   );
                 },
                 child: Container(
@@ -382,8 +402,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   Widget _buildCalendarStrip() {
     final now = DateTime.now();
-    final daysInMonth =
-        DateUtils.getDaysInMonth(_currentMonth.year, _currentMonth.month);
+    final daysInMonth = DateUtils.getDaysInMonth(
+      _currentMonth.year,
+      _currentMonth.month,
+    );
 
     // Compute period days to highlight (pink)
     final Set<DateTime> periodDays = _cycleData != null
@@ -396,9 +418,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
         Text(
           _monthLabel(_currentMonth),
           style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 13,
-              fontWeight: FontWeight.w500),
+            color: Colors.white70,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
         ),
         const SizedBox(height: 10),
         SizedBox(
@@ -408,17 +431,25 @@ class _TrackerScreenState extends State<TrackerScreen> {
             itemCount: daysInMonth,
             physics: const BouncingScrollPhysics(),
             controller: ScrollController(
-              initialScrollOffset: (_selectedDayIndex * 58.0).clamp(0, double.infinity),
+              initialScrollOffset: (_selectedDayIndex * 58.0).clamp(
+                0,
+                double.infinity,
+              ),
             ),
             itemBuilder: (context, index) {
               final date = DateTime(
-                  _currentMonth.year, _currentMonth.month, index + 1);
-              final isToday = now.day == index + 1 &&
+                _currentMonth.year,
+                _currentMonth.month,
+                index + 1,
+              );
+              final isToday =
+                  now.day == index + 1 &&
                   now.month == _currentMonth.month &&
                   now.year == _currentMonth.year;
               final isSelected = _selectedDayIndex == index;
               final isPeriodDay = periodDays.contains(
-                  DateTime(date.year, date.month, date.day));
+                DateTime(date.year, date.month, date.day),
+              );
 
               return GestureDetector(
                 onTap: () => setState(() => _selectedDayIndex = index),
@@ -430,8 +461,8 @@ class _TrackerScreenState extends State<TrackerScreen> {
                     color: isSelected
                         ? Colors.white
                         : isPeriodDay
-                            ? const Color(0xFFE8A0BF).withValues(alpha: 0.7)
-                            : const Color(0xFFEBCFCE).withValues(alpha: 0.35),
+                        ? const Color(0xFFE8A0BF).withValues(alpha: 0.7)
+                        : const Color(0xFFEBCFCE).withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(16),
                     border: isToday
                         ? Border.all(color: Colors.white, width: 2)
@@ -485,8 +516,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
     if (_cycleData == null) {
       return Column(
         children: [
-          const Icon(Icons.touch_app_outlined,
-              color: Colors.white54, size: 48),
+          const Icon(Icons.touch_app_outlined, color: Colors.white54, size: 48),
           const SizedBox(height: 8),
           const Text(
             'Tap "Log Period" to start',
@@ -593,22 +623,23 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
+            color: Colors.grey.withValues(alpha: 0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
         children: [
-          const Icon(Icons.favorite_border,
-              size: 48, color: Color(0xFF884371)),
+          const Icon(Icons.favorite_border, size: 48, color: Color(0xFF884371)),
           const SizedBox(height: 12),
           const Text(
             'No period data yet',
             style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-                color: Colors.black87),
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: Colors.black87,
+            ),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -622,12 +653,17 @@ class _TrackerScreenState extends State<TrackerScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF884371),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
             ),
-            child: const Text('Log My Period',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Log My Period',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
         ],
       ),
@@ -637,9 +673,7 @@ class _TrackerScreenState extends State<TrackerScreen> {
   // Cycle phase card
   Widget _buildPhaseCard() {
     final phase = CycleDataService.getCyclePhase(_cycleData!);
-    final tip = widget.isJuniorMode
-        ? phase.juniorTip
-        : phase.description;
+    final tip = widget.isJuniorMode ? phase.juniorTip : phase.description;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -652,9 +686,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: const Color(0xFF884371).withValues(alpha: 0.3),
-              blurRadius: 12,
-              offset: const Offset(0, 5)),
+            color: const Color(0xFF884371).withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
         ],
       ),
       child: Row(
@@ -677,9 +712,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
                 Text(
                   tip,
                   style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                      height: 1.4),
+                    color: Colors.white70,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -733,9 +769,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 3)),
+            color: Colors.grey.withValues(alpha: 0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
         ],
       ),
       child: Column(
@@ -767,8 +804,19 @@ class _TrackerScreenState extends State<TrackerScreen> {
     final days = CycleDataService.daysUntilNextPeriod(_cycleData!);
 
     final months = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final dateStr =
         '${nextDate.day} ${months[nextDate.month]} ${nextDate.year}';
@@ -793,9 +841,10 @@ class _TrackerScreenState extends State<TrackerScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 4)),
+            color: Colors.grey.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Row(
@@ -806,8 +855,11 @@ class _TrackerScreenState extends State<TrackerScreen> {
               color: const Color(0xFFFCF0F5),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.event_outlined,
-                color: Color(0xFF884371), size: 28),
+            child: const Icon(
+              Icons.event_outlined,
+              color: Color(0xFF884371),
+              size: 28,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -816,16 +868,16 @@ class _TrackerScreenState extends State<TrackerScreen> {
               children: [
                 const Text(
                   'Next Period',
-                  style: TextStyle(
-                      color: Colors.grey, fontSize: 12),
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   dateStr,
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Colors.black87),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Colors.black87,
+                  ),
                 ),
               ],
             ),
@@ -856,8 +908,19 @@ class _TrackerScreenState extends State<TrackerScreen> {
 
   String _monthLabel(DateTime dt) {
     const months = [
-      '', 'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      '',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${months[dt.month]} ${dt.year}';
   }

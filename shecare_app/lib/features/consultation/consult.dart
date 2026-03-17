@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'services/video_token_service.dart';
-import 'services/app_config.dart';
+import 'video_token_service.dart';
+import 'package:shecare_app/core/services/app_config.dart';
 
 // --- DATA MODEL ---
 class Doctor {

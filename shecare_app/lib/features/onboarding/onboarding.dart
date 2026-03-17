@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'main.dart'; // Import to navigate to the Main App after onboarding
+import 'package:shecare_app/main.dart'; // Import to navigate to the Main App after onboarding
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});

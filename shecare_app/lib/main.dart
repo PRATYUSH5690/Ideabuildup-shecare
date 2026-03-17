@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'trackerscreen.dart'; 
-import 'articlescreen.dart'; 
-import 'consult.dart';       
-import 'login.dart';
-import 'chat.dart';
+import 'package:shecare_app/features/tracking/trackerscreen.dart'; 
+import 'package:shecare_app/features/education/articlescreen.dart'; 
+import 'package:shecare_app/features/consultation/consult.dart';       
+import 'package:shecare_app/features/onboarding/login.dart';
+import 'package:shecare_app/features/community/chat.dart';
 
 
 void main() {

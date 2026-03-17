@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'app_config.dart';
+import 'package:shecare_app/core/services/app_config.dart';
 
 class VideoTokenService {
   static String get _baseUrl => AppConfig.tokenServerUrl;
