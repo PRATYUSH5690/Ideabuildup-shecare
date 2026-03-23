@@ -1,0 +1,49 @@
+{
+  "mood_features": [
+    "phase_enc",
+    "is_weekend_enc",
+    "day_in_study",
+    "lh",
+    "estrogen",
+    "overall_score",
+    "revitalization_score",
+    "deep_sleep_in_minutes",
+    "resting_heart_rate",
+    "restlessness",
+    "wearable_stress_score",
+    "sleep_points",
+    "responsiveness_points",
+    "exertion_points",
+    "nightly_temperature",
+    "baseline_relative_sample_std",
+    "fatigue_enc",
+    "sleepissue_enc",
+    "foodcravings_enc",
+    "headaches_enc",
+    "cramps_enc",
+    "sorebreasts_enc",
+    "appetite_enc",
+    "exerciselevel_enc",
+    "indigestion_enc",
+    "bloating_enc"
+  ],
+  "mood_names": {
+    "0": "Low",
+    "1": "Moderate",
+    "2": "High"
+  },
+  "ordinal_map": {
+    "Not at all": 0,
+    "Very Low/Little": 1,
+    "Low": 2,
+    "Moderate": 3,
+    "High": 4,
+    "Very High": 5
+  },
+  "phase_map": {
+    "Menstrual": 0,
+    "Follicular": 1,
+    "Fertility": 2,
+    "Luteal": 3
+  }
+}

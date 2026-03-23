@@ -1,0 +1,65 @@
+{
+  "regressor_features": [
+    "Age",
+    "BMI",
+    "Stress Level",
+    "Sleep Hours",
+    "exercise_enc",
+    "diet_enc",
+    "symptom_enc",
+    "user_avg_cycle",
+    "user_std_cycle",
+    "user_avg_period",
+    "prev_cycle_length",
+    "cluster_label"
+  ],
+  "classifier_features": [
+    "Age",
+    "BMI",
+    "Stress Level",
+    "Sleep Hours",
+    "exercise_enc",
+    "diet_enc",
+    "symptom_enc",
+    "user_avg_cycle",
+    "user_std_cycle",
+    "user_avg_period",
+    "prev_cycle_length",
+    "cluster_label",
+    "Period Length"
+  ],
+  "cluster_features": [
+    "user_avg_cycle",
+    "user_std_cycle",
+    "BMI",
+    "Stress Level",
+    "Sleep Hours"
+  ],
+  "phase_names": {
+    "0": "Menstrual",
+    "1": "Follicular",
+    "2": "Ovulation",
+    "3": "Luteal"
+  },
+  "exercise_map": {
+    "Low": 0,
+    "Moderate": 1,
+    "High": 2
+  },
+  "diet_map": {
+    "High Sugar": 0,
+    "Low Carb": 1,
+    "Vegetarian": 2,
+    "Balanced": 3
+  },
+  "symptom_map": {
+    "Headache": 0,
+    "Fatigue": 1,
+    "Cramps": 2,
+    "Mood Swings": 3,
+    "Bloating": 4
+  },
+  "global_avg_cycle": 37.3731843575419,
+  "global_std_cycle": 7.465008336781105,
+  "global_avg_period": 5.017877094972067
+}
