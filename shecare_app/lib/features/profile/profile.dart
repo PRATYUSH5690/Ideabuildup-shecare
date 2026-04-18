@@ -1,7 +1,30 @@
 import 'package:flutter/material.dart';
 
-class ProfileScreen extends StatelessWidget {
+import 'edit_profile.dart';
+import 'user_profile.dart';
+import 'user_profile_service.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  late Future<UserProfile?> _profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _profileFuture = UserProfileService.load();
+  }
+
+  void _reloadProfile() {
+    setState(() {
+      _profileFuture = UserProfileService.load();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +48,12 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: [
             // 1. PROFILE HEADER
-            _buildProfileHeader(),
+            FutureBuilder<UserProfile?>(
+              future: _profileFuture,
+              builder: (context, snapshot) {
+                return _buildProfileHeader(snapshot.data);
+              },
+            ),
 
             const SizedBox(height: 25),
 
@@ -106,7 +134,15 @@ class ProfileScreen extends StatelessWidget {
 
   // --- WIDGETS ---
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(UserProfile? profile) {
+    final displayName = profile?.displayName?.trim();
+    final email = profile?.email?.trim();
+
+    final primaryLine =
+        (displayName != null && displayName.isNotEmpty) ? displayName : (email ?? 'user@shecare.com');
+    final secondaryLine =
+        (displayName != null && displayName.isNotEmpty) ? (email ?? 'user@shecare.com') : null;
+
     return Column(
       children: [
         Stack(
@@ -145,21 +181,40 @@ class ProfileScreen extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        const Text(
-          "user@shecare.com",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        Text(
+          primaryLine,
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.grey.shade300),
+        if (secondaryLine != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            secondaryLine,
+            style: TextStyle(fontSize: 13, color: Colors.grey[700]),
           ),
-          child: const Text(
-            "View profile",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+        ],
+        const SizedBox(height: 8),
+        InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () async {
+            final updated = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+            );
+            if (updated == true) {
+              _reloadProfile();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: const Text(
+              "View profile",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            ),
           ),
         ),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shecare_app/main.dart'; // Import to navigate to the Main App after onboarding
+import 'package:shecare_app/features/profile/user_profile_service.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -80,6 +81,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isJunior', isJunior);
     await prefs.setBool('onboardingComplete', true);
+
+    // Also persist the DOB as part of the user's profile
+    await UserProfileService.update(dateOfBirth: _selectedDate);
 
     // 4. Navigate to Home
     if (!mounted) return;
