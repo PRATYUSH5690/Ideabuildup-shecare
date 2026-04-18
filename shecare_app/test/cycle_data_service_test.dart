@@ -3,7 +3,7 @@
 // Run with:  flutter test test/cycle_data_service_test.dart
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shecare_app/services/cycle_data_service.dart';
+import 'package:shecare_app/features/tracking/cycle_data_service.dart';
 
 void main() {
   // Helper: build CycleData with lastPeriodDate = N days ago
