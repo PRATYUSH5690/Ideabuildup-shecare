@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+import 'package:shecare_app/core/services/app_config.dart';
 
 import 'user_profile.dart';
 import 'user_profile_service.dart';
@@ -78,6 +82,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     setState(() => _isSaving = true);
     try {
+      final serverOk = await _validateWithBackend();
+      if (!serverOk) return;
+
       await UserProfileService.update(
         displayName: _nameController.text.trim(),
         email: _emailController.text.trim().isEmpty
@@ -90,6 +97,69 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       Navigator.pop(context, true);
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<bool> _validateWithBackend() async {
+    final url = Uri.parse('${AppConfig.tokenServerUrl}/api/profile/validate');
+
+    try {
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': AppConfig.tokenServerApiKey,
+        },
+        body: jsonEncode({
+          'displayName': _nameController.text.trim(),
+          'email': _emailController.text.trim(),
+          'dateOfBirth': _selectedDob?.toIso8601String(),
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return true;
+      }
+
+      if (response.statusCode == 400) {
+        final decoded = jsonDecode(response.body);
+        final errors = (decoded is Map<String, dynamic>)
+            ? (decoded['errors'] as Map<String, dynamic>?)
+            : null;
+        String? firstMessage;
+        if (errors != null) {
+          for (final v in errors.values) {
+            if (v is String && v.trim().isNotEmpty) {
+              firstMessage = v;
+              break;
+            }
+          }
+        }
+
+        if (!mounted) return false;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(firstMessage ?? 'Profile validation failed')),
+        );
+        return false;
+      }
+
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Server validation error (${response.statusCode})'),
+        ),
+      );
+      return false;
+    } catch (_) {
+      // If the server isn't reachable (common in dev/offline), don't block saving.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Server not reachable — saved locally'),
+          ),
+        );
+      }
+      return true;
     }
   }
 

@@ -111,6 +111,47 @@ x-api-key: your_secret_key  (if OPTIONAL_ADMIN_API_KEY is set)
 }
 ```
 
+#### Validate Profile (Backend Validation)
+```http
+POST /api/profile/validate
+Content-Type: application/json
+x-api-key: your_secret_key  (if OPTIONAL_ADMIN_API_KEY is set)
+
+{
+  "displayName": "Asha Sharma",
+  "email": "asha@example.com",
+  "dateOfBirth": "2001-04-18T00:00:00.000Z"
+}
+```
+
+**Rules (same intent as Flutter validators):**
+- `displayName` required, 2–50 chars, letters/spaces/`-`/`'` only
+- `email` optional, must look like an email if present
+- `dateOfBirth` required, cannot be future, must be age 13+
+
+**Response (Success - 200):**
+```json
+{
+  "isValid": true,
+  "normalized": {
+    "displayName": "Asha Sharma",
+    "email": "asha@example.com",
+    "dateOfBirth": "2001-04-18T00:00:00.000Z"
+  }
+}
+```
+
+**Response (Validation Error - 400):**
+```json
+{
+  "isValid": false,
+  "errors": {
+    "displayName": "Please enter your name",
+    "dateOfBirth": "SheCare is designed for users aged 13+"
+  }
+}
+```
+
 ### Using from Flutter (consult.dart)
 
 ```dart

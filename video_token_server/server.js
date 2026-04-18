@@ -10,14 +10,17 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-// Environment variables validation
+// Environment variables
 const AGORA_APP_ID = process.env.AGORA_APP_ID;
 const AGORA_APP_CERT = process.env.AGORA_APP_CERT;
 const OPTIONAL_ADMIN_API_KEY = process.env.OPTIONAL_ADMIN_API_KEY;
 
-if (!AGORA_APP_ID || !AGORA_APP_CERT) {
-  console.error('ERROR: Missing required environment variables AGORA_APP_ID or AGORA_APP_CERT');
-  process.exit(1);
+const HAS_AGORA_CONFIG = Boolean(AGORA_APP_ID && AGORA_APP_CERT);
+
+if (!HAS_AGORA_CONFIG) {
+  console.warn(
+    'WARNING: Missing AGORA_APP_ID/AGORA_APP_CERT. /token endpoint will be unavailable until configured.'
+  );
 }
 
 // Optional API key authentication middleware
@@ -47,14 +50,121 @@ app.get('/', (req, res) => {
     status: 'running',
     endpoints: {
       health: '/health',
-      token: '/token (POST)'
+      token: '/token (POST)',
+      profileValidate: '/api/profile/validate (POST)'
     }
+  });
+});
+
+// ------------------------------------------------------------
+// PROFILE VALIDATION
+// ------------------------------------------------------------
+
+const NAME_ALLOWED = /^[a-zA-Z][a-zA-Z\s\-']*$/;
+const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function calculateAgeYears(dob, now) {
+  let age = now.getFullYear() - dob.getFullYear();
+  const m = now.getMonth() - dob.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) {
+    age--;
+  }
+  return age;
+}
+
+function validateUserProfilePayload(payload) {
+  const errors = {};
+
+  const displayNameRaw = payload?.displayName;
+  const emailRaw = payload?.email;
+  const dateOfBirthRaw = payload?.dateOfBirth;
+
+  const displayName = typeof displayNameRaw === 'string' ? displayNameRaw.trim() : '';
+  const email = typeof emailRaw === 'string' ? emailRaw.trim() : '';
+
+  // Name (required)
+  if (!displayName) {
+    errors.displayName = 'Please enter your name';
+  } else if (displayName.length < 2) {
+    errors.displayName = 'Name is too short';
+  } else if (displayName.length > 50) {
+    errors.displayName = 'Name is too long';
+  } else if (!NAME_ALLOWED.test(displayName)) {
+    errors.displayName = 'Name contains invalid characters';
+  }
+
+  // Email (optional)
+  if (email) {
+    if (!EMAIL_REGEX.test(email)) {
+      errors.email = 'Please enter a valid email';
+    }
+  }
+
+  // DOB (required, min age)
+  let dob = null;
+  if (!dateOfBirthRaw) {
+    errors.dateOfBirth = 'Please select your date of birth';
+  } else if (typeof dateOfBirthRaw !== 'string') {
+    errors.dateOfBirth = 'Please select your date of birth';
+  } else {
+    const parsed = new Date(dateOfBirthRaw);
+    if (Number.isNaN(parsed.getTime())) {
+      errors.dateOfBirth = 'Please select your date of birth';
+    } else {
+      dob = parsed;
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const dobDay = new Date(dob.getFullYear(), dob.getMonth(), dob.getDate());
+      if (dobDay > today) {
+        errors.dateOfBirth = "Date of birth can't be in the future";
+      } else {
+        const age = calculateAgeYears(dobDay, today);
+        if (age < 13) {
+          errors.dateOfBirth = 'SheCare is designed for users aged 13+';
+        }
+      }
+    }
+  }
+
+  const isValid = Object.keys(errors).length === 0;
+  const normalized = isValid
+    ? {
+        displayName,
+        email: email || null,
+        dateOfBirth: new Date(dob.getFullYear(), dob.getMonth(), dob.getDate()).toISOString()
+      }
+    : null;
+
+  return { isValid, errors, normalized };
+}
+
+// Validate profile payload
+app.post('/api/profile/validate', authenticateApiKey, (req, res) => {
+  const result = validateUserProfilePayload(req.body);
+  if (!result.isValid) {
+    return res.status(400).json({
+      isValid: false,
+      errors: result.errors
+    });
+  }
+
+  return res.json({
+    isValid: true,
+    normalized: result.normalized
   });
 });
 
 // Token generation endpoint
 app.post('/token', authenticateApiKey, (req, res) => {
   try {
+    if (!HAS_AGORA_CONFIG) {
+      return res.status(500).json({
+        error:
+          'Token generation is not configured. Set AGORA_APP_ID and AGORA_APP_CERT in your environment.'
+      });
+    }
+
     const { channel, uid } = req.body;
     
     // Validate required fields
