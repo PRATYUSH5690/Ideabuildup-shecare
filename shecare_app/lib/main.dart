@@ -1,121 +1,168 @@
 import 'package:flutter/material.dart';
+import 'package:shecare_app/features/tracking/trackerscreen.dart'; 
+import 'package:shecare_app/features/education/articlescreen.dart'; 
+import 'package:shecare_app/features/consultation/consult.dart';       
+import 'package:shecare_app/features/onboarding/login.dart';
+import 'package:shecare_app/features/community/chat.dart';
+
 
 void main() {
-  runApp(const MyApp());
+  runApp(const SheCareApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SheCareApp extends StatelessWidget {
+  const SheCareApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'SheCare',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        primarySwatch: Colors.deepPurple,
+        // Using a soft white/grey background for the whole app
+        scaffoldBackgroundColor: const Color(0xFFF5F5F5), 
+        useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      // CHANGED: Start with LoginScreen. 
+      // The flow is: Login -> Onboarding -> MainNavigationScreen
+      home: const LoginScreen(), 
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+// ==========================================
+// MAIN NAVIGATION (Bottom Tabs)
+// ==========================================
+class MainNavigationScreen extends StatefulWidget {
+  final bool isJuniorMode;
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
+  const MainNavigationScreen({super.key, this.isJuniorMode = true});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  // Start at index 2 (The Tracker/Home) as per your design requirement
+  int _selectedIndex = 2; 
 
-  void _incrementCounter() {
+  late List<Widget> _screens;
+
+  @override
+  void initState() {
+    super.initState();
+    _screens = [
+      // Index 0: Article Screen
+      const ArticleScreen(), 
+      
+      // Index 1: Consultation Panel
+      const ConsultationPanel(),
+      
+      // Index 2: Tracker Screen (Home) - Passing the mode
+      TrackerScreen(isJuniorMode: widget.isJuniorMode), 
+      
+      // Index 3: Partner (Placeholder)
+      const Center(child: Text("Partner / Community", style: TextStyle(fontSize: 18, color: Colors.grey))),
+      
+      // Index 4: Chat (Placeholder)
+      // We will replace this in the next phase!
+      const ChatScreen(),
+    ];
+  }
+
+  void _onItemTapped(int index) {
     setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
+      _selectedIndex = index;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+      // The body switches based on the selected index
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _screens,
       ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+      
+      // Floating Action Button (The Central Tracker)
+      floatingActionButton: SizedBox(
+        height: 70, 
+        width: 70,
+        child: FloatingActionButton(
+          onPressed: () => _onItemTapped(2), // Always goes to Tracker
+          elevation: 4.0,
+          backgroundColor: const Color(0xFF6A5AE0), // SheCare Purple
+          shape: const CircleBorder(), 
+          child: const Icon(Icons.calendar_month_outlined, size: 32, color: Colors.white),
+        ),
+      ),
+      
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      
+      // Custom Bottom Navigation Bar
+      bottomNavigationBar: BottomAppBar(
+        color: const Color(0xFF1E1E1E), // Dark Footer
+        shape: const CircularNotchedRectangle(), 
+        notchMargin: 8.0, 
+        height: 80, // Slightly taller to accommodate labels
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: <Widget>[
+            // Left Side Icons
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildNavItem(icon: Icons.newspaper_outlined, label: "Article", index: 0),
+                const SizedBox(width: 15), // Spacing between items
+                _buildNavItem(icon: Icons.person_search_outlined, label: "Consultation", index: 1),
+              ],
+            ),
+            
+            // Right Side Icons
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildNavItem(icon: Icons.people_outline, label: "Partner", index: 3),
+                const SizedBox(width: 15), // Spacing between items
+                _buildNavItem(icon: Icons.chat_bubble_outline, label: "Chat", index: 4),
+              ],
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+    );
+  }
+
+  // Helper widget to build navigation items
+  Widget _buildNavItem({required IconData icon, required String label, required int index}) {
+    bool isSelected = _selectedIndex == index;
+    
+    return MaterialButton(
+      minWidth: 40,
+      onPressed: () => _onItemTapped(index),
+      padding: EdgeInsets.zero, // Remove default padding for tighter fit
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min, // Wrap content height
+        children: [
+          Icon(
+            icon,
+            color: isSelected ? const Color(0xFF536DFE) : Colors.grey,
+            size: 28,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isSelected ? const Color(0xFF536DFE) : Colors.grey,
+              fontSize: 11, // Slightly smaller text for better fit
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            ),
+          ),
+        ],
       ),
     );
   }
